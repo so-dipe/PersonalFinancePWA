@@ -75,27 +75,33 @@ export function useLazyTransactions() {
 }
 
 export function getFrequentTransactions(limit=10) {
-    return liveQuery(() => 
+    return liveQuery(() =>
         db.transactions
             .where('deleted')
             .equals(0)
             .toArray()
             .then(async (transactions) => {
                 const frequencyMap = {};
+                const latestMap = {};
                 for (const tx of transactions) {
                     const key = JSON.stringify({
                         transactionType: tx.transactionType,
                         description: tx.description?.trim().toLowerCase(),
-                        amount: "", //tx.amount,
                         categoryUuid: tx.categoryUuid
                     });
                     frequencyMap[key] = (frequencyMap[key] || 0) + 1;
+                    if (!latestMap[key] || tx.date > latestMap[key].date) {
+                        latestMap[key] = tx;
+                    }
                 }
                 const sortedTransactions = Object.entries(frequencyMap)
                     .sort((a, b) => b[1] - a[1])
                     .slice(0, limit)
-                    .map(([key]) => JSON.parse(key));
-                
+                    .map(([key]) => ({
+                        ...JSON.parse(key),
+                        amount: latestMap[key]?.amount ?? ""
+                    }));
+
                 const categories = await getActiveCategories();
 
                 const enriched = await mapTransactionsWithCategories(sortedTransactions, categories);
