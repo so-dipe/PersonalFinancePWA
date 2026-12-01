@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kobo",
+      "runtimeExecutable": "/Users/USER/Library/Application Support/Codex/artifact-sessions/runtime-generations/generation-liY9Wp/runtime/bin/npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5173,
+      "url": "http://localhost:5173"
+    }
+  ]
+}
